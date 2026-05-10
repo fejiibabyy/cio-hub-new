@@ -1,0 +1,63 @@
+{% extends 'accounts/base.html' %}
+{% block title %}All Events{% endblock %}
+
+{% block extra_head %}
+<style>
+    h1 { text-align: center; }
+
+    .events-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 24px;
+        max-width: 900px;
+        margin: 30px auto;
+    }
+
+    .event-card {
+        background: rgba(255,255,255,0.12);
+        border-radius: 14px;
+        padding: 24px;
+        text-align: left;
+    }
+
+    .event-card h2 { margin: 0 0 8px 0; font-size: 20px; }
+
+    .event-meta {
+        font-size: 13px;
+        color: #ddd;
+        margin-bottom: 10px;
+    }
+
+    .event-desc { font-size: 15px; line-height: 1.5; }
+
+    .no-events {
+        text-align: center;
+        color: #ccc;
+        font-style: italic;
+        margin-top: 60px;
+        font-size: 18px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1>All Upcoming Events</h1>
+
+{% if events %}
+<div class="events-grid">
+    {% for event in events %}
+    <div class="event-card">
+        <h2>{{ event.title }}</h2>
+        <div class="event-meta">
+            {{ event.cio.name }} &nbsp;&bull;&nbsp; {{ event.date|date:"N j, Y \a\t g:i A" }}
+        </div>
+        {% if event.description %}
+            <p class="event-desc">{{ event.description }}</p>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p class="no-events">No upcoming events at this time.</p>
+{% endif %}
+{% endblock %}

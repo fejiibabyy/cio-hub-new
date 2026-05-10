@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+
+    <h1>User Management</h1>
+
+    {% for profile in profiles %}
+        <div>
+            <p>{{ profile.user.username }} - {{ profile.role }} </p>
+
+            <form method="POST" action="{% url 'update_user_role' profile.user.id %}">
+                {% csrf_token %}
+                <select name="role">
+                    <option value="user">User</option>
+                </select>
+                <button type="submit">Update</button>
+            </form>
+        </div>
+    {% endfor %}
+
+</html>

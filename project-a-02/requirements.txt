@@ -1,0 +1,9 @@
+django
+gunicorn
+dj_database_url
+dotenv
+whitenoise
+social-auth-app-django
+psycopg2-binary
+django-storages[boto3]
+Pillow

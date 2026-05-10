@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Add CIO</title>
+
+    <style>
+
+        body{
+            margin:0;
+            font-family: Arial, Helvetica, sans-serif;
+            background-color:#4b587c;
+            color:white;
+            text-align:center;
+        }
+
+        .topbar{
+            background:white;
+            color:black;
+            padding:10px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+        }
+
+        .navbar{
+            background:#c47a2c;
+            padding:10px;
+        }
+
+        .navbar a{
+            color:white;
+            margin:0 15px;
+            text-decoration:none;
+            font-weight:bold;
+        }
+
+        ul{
+            list-style:none;
+            padding:0;
+        }
+
+        li{
+            margin:15px 0;
+        }
+
+        li a{
+            color:white;
+            font-size:20px;
+            text-decoration:none;
+        }
+
+        li a:hover{
+            text-decoration:underline;
+        }
+
+        .buttons{
+            margin-top:30px;
+        }
+
+        .buttons button{
+            background:#f28c28;
+            border:none;
+            color:white;
+            padding:12px 25px;
+            margin:10px;
+            border-radius:25px;
+            font-weight:bold;
+            cursor:pointer;
+        }
+
+        .buttons button:hover{
+            background:#e57a16;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .upload-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .upload-btn {
+            background: #f28c28;
+            border: none;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-block;
+        }
+
+        .upload-btn:hover {
+            background: #e57a16;
+        }
+
+        #file-name {
+            color: white;
+            font-size: 16px;
+        }
+
+        .upload-wrapper {
+            width: 600px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 15px 0;
+        }
+
+        .field label {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .field input, .field textarea {
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+            width: 300px;
+            font-size: 16px;
+            color: black;       
+        }
+
+        .field textarea {
+            height: 200px;
+            width: 600px;
+            resize: vertical;
+        }
+
+    </style>
+</head>
+    
+<body>
+    <div class="topbar" style="display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center;">
+        <div style="text-align: left;">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0Qcdy4VC_tIBBsYyYKa3USrGvwoRuIL_t7Q&s" alt="UVA Logo" width="100px">
+        </div>
+
+        <div style="text-align: center;"><strong style="font-size: 22px;">HoosTogether</strong></div>
+
+        <div style="text-align: right;">
+            {% if request.user.profile.role != 'user_admin' %}
+            <a href="{% url 'profile' %}" style="color:#1f2a4a; text-decoration:none; font-weight:bold; font-size:16px;">My Profile</a>
+            &nbsp;|&nbsp;
+            {% endif %}
+            <a href="{% url 'logout' %}" style="color:#1f2a4a; text-decoration:none; font-weight:bold; font-size:16px;">Logout</a>
+        </div>
+    </div>
+
+    <div class="navbar">
+        <a href="{% url 'cio_list' %}">CIO Hub</a>
+        <a href="{% url 'all_events' %}">All Events</a>
+        <a href="{% url 'inbox' %}">Inbox</a>
+    </div>
+
+    <h1>Add CIO</h1>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="field">
+            <label for="id_name">CIO Name</label>
+            <input type="text" name="name" id="id_name" maxlength="100" required>
+        </div>
+
+        <div class="field">
+            <label for="id_description">Description</label>
+            <textarea name="description" id="id_description" rows="4"></textarea>
+        </div>
+
+        <div class="field">
+    <label for="id_image">Upload Image</label>
+
+    <div class="upload-wrapper">
+        {{ form.image }}
+        <label for="id_image" class="upload-btn">Choose File</label>
+        <span id="file-name">No file chosen</span>
+    </div>
+    </div>
+
+        <div class ="buttons">
+            <button type = "submit">Create</button>
+            <a href="{% url 'cio_list' %}">
+            <button type = "button">Cancel</button>
+        </a>
+        </div>  
+    </form>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const input = document.getElementById("id_image");
+        const fileName = document.getElementById("file-name");
+
+        input.addEventListener("change", function () {
+            if (input.files.length > 0) {
+                fileName.textContent = input.files[0].name;
+            } else {
+                fileName.textContent = "No file chosen";
+            }
+        });
+    });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Message {{ cio.name }}</title>
+
+    <style>
+        body{
+            margin:0;
+            font-family: Arial, Helvetica, sans-serif;
+            background-color:#4b587c;
+            color:white;
+            text-align:center;
+        }
+
+        .topbar{
+            background:white;
+            color:black;
+            padding:10px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+        }
+
+        .navbar{
+            background:#c47a2c;
+            padding:10px;
+        }
+
+        .navbar a{
+            color:white;
+            margin:0 15px;
+            text-decoration:none;
+            font-weight:bold;
+        }
+
+        .container{
+            padding:40px;
+            max-width:800px;
+            margin:0 auto;
+        }
+
+        .card{
+            background:rgba(255,255,255,0.12);
+            border-radius:16px;
+            padding:30px;
+            margin-top:20px;
+        }
+
+        .field{
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            margin:20px 0;
+        }
+
+        .field label{
+            font-weight:bold;
+            margin-bottom:10px;
+            font-size:20px;
+        }
+
+        .field textarea{
+            width:100%;
+            max-width:600px;
+            min-height:180px;
+            padding:15px;
+            border:none;
+            border-radius:12px;
+            font-size:16px;
+            resize:vertical;
+            box-sizing:border-box;
+        }
+
+        .info{
+            margin-bottom:20px;
+            font-size:18px;
+            color:rgba(255,255,255,0.9);
+        }
+
+        .buttons{
+            margin-top:30px;
+        }
+
+        .buttons button{
+            background:#f28c28;
+            border:none;
+            color:white;
+            padding:12px 25px;
+            margin:10px;
+            border-radius:25px;
+            font-weight:bold;
+            cursor:pointer;
+        }
+
+        .buttons button:hover{
+            background:#e57a16;
+        }
+
+        .exec-list{
+            margin-top:15px;
+            color:rgba(255,255,255,0.85);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="topbar" style="display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center;">
+        <div style="text-align: left;">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0Qcdy4VC_tIBBsYyYKa3USrGvwoRuIL_t7Q&s" alt="UVA Logo" width="100px">
+        </div>
+
+        <div style="text-align: center;"><strong style="font-size: 22px;">HoosTogether</strong></div>
+
+        <div style="text-align: right;">
+            {% if request.user.profile.role != 'user_admin' %}
+            <a href="{% url 'profile' %}" style="color:#1f2a4a; text-decoration:none; font-weight:bold; font-size:16px;">My Profile</a>
+            &nbsp;|&nbsp;
+            {% endif %}
+            <a href="{% url 'logout' %}" style="color:#1f2a4a; text-decoration:none; font-weight:bold; font-size:16px;">Logout</a>
+        </div>
+    </div>
+
+    <div class="navbar">
+        <a href="{% url 'cio_list' %}">CIO Hub</a>
+        <a href="{% url 'all_events' %}">All Events</a>
+        <a href="{% url 'inbox' %}">Inbox</a>
+    </div>
+
+    <div class="container">
+        <h1>Message {{ cio.name }}</h1>
+
+        <div class="card">
+            <div class="info">
+                This message will be sent to the executive members of <strong>{{ cio.name }}</strong>.
+            </div>
+
+            <div class="exec-list">
+                {% if exec_memberships %}
+                    Exec recipients:
+                    {% for membership in exec_memberships %}
+                        {{ membership.profile.user.username }}{% if not forloop.last %}, {% endif %}
+                    {% endfor %}
+                {% else %}
+                    No exec members found for this CIO.
+                {% endif %}
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="field">
+                    <label for="content">Message</label>
+                    <textarea name="content" id="content" placeholder="Write your message here..." required></textarea>
+                </div>
+
+                <div class="buttons">
+                    <button type="submit">Send</button>
+                    <a href="{% url 'cio_detail' cio.id %}">
+                        <button type="button">Cancel</button>
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

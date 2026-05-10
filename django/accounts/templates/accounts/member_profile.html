@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ member.user.username }} Profile</title>
+
+    <style>
+         body{
+            margin:0;
+            font-family: Arial, Helvetica, sans-serif;
+            background-color:#4b587c;
+            color:white;
+            text-align:center;
+        }
+
+        .topbar{
+            background:white;
+            color:black;
+            padding:10px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+        }
+
+        .navbar{
+            background:#c47a2c;
+            padding:10px;
+        }
+
+        .navbar a{
+            color:white;
+            margin:0 15px;
+            text-decoration:none;
+            font-weight:bold;
+        }
+        
+        ul{
+            list-style:none;
+            padding:0;
+        }
+
+        li{
+            margin:15px 0;
+        }
+
+        li a{
+            color:white;
+            font-size:20px;
+            text-decoration:none;
+        }
+
+        li a:hover{
+            text-decoration:underline;
+        }
+
+        .buttons{
+            margin-top:30px;
+        }
+
+        .buttons a {
+            text-decoration:none;
+        }
+
+        .buttons button{
+            background:#f28c28;
+            border:none;
+            color:white;
+            padding:12px 25px;
+            margin:10px;
+            border-radius:25px;
+            font-weight:bold;
+            cursor:pointer;
+        }
+
+        .buttons button:hover{
+            background:#e57a16;
+        }
+
+        /* Main profile section */
+        .profile-section{
+            background:#3F4E78;
+            padding:60px 20px;
+            text-align:center;
+            color:white;
+
+        }
+
+        .profile-section h1{
+            font-size:42px;
+            margin-bottom:30px;
+        }
+
+        /* Profile card */
+        .profile-card{
+            background:white;
+            width:650px;
+            margin:0 auto;
+            padding:30px;
+            border-radius:16px;
+            box-shadow:0px 6px 18px rgba(0,0,0,0.15);
+        }
+
+        /* Profile icon circle */
+        .profile-icon{
+            width:120px;
+            height:120px;
+            background:#E57200;
+            border-radius:50%;
+            margin:0 auto 20px auto;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            color:white;
+            font-size:48px;
+        }
+
+        .info-row{
+            margin:12px 0;
+            font-size:18px;
+            display: flex;
+            justify-content: space-between;
+            text-align: left;
+            padding: 0 20px;
+        }
+
+        .label{
+            font-weight:bold;
+            color:#232D4B;
+        }
+
+        /* Membership section */
+        .org-section{
+            margin-top:25px;
+            padding-top:20px;
+            border-top:2px solid #eee;
+        }
+
+        .org-section h2{
+            color:#232D4B;
+        }
+
+        .empty{
+            color:#666;
+            font-style:italic;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="topbar" style="display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center;">
+    <div style="text-align: left;">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0Qcdy4VC_tIBBsYyYKa3USrGvwoRuIL_t7Q&s" alt="UVA Logo" width="100px">
+    </div>
+
+    <div style="text-align: center;"><strong style="font-size: 22px;">HoosTogether</strong></div>
+
+    <div style="text-align: right;">
+        {% if request.user.profile.role != 'user_admin' %}
+        <a href="{% url 'profile' %}" style="color:#1f2a4a; text-decoration:none; font-weight:bold; font-size:16px;">My Profile</a>
+        &nbsp;|&nbsp;
+        {% endif %}
+        <a href="{% url 'logout' %}" style="color:#1f2a4a; text-decoration:none; font-weight:bold; font-size:16px;">Logout</a>
+    </div>
+</div>
+
+<div class="navbar">
+    <a href="{% url 'cio_list' %}">CIO Hub</a>
+    <a href="{% url 'all_events' %}">All Events</a>
+    <a href="{% url 'inbox' %}">Inbox</a>
+</div>
+
+<div class="profile-section">
+
+    <h1>{{ member.user.username }}'s Profile</h1>
+
+    <div class="profile-card">
+
+        {% if member.profile_picture %}
+            <img src="{{ member.profile_picture.url }}" alt="Profile Picture" style="width:120px;height:120px;border-radius:50%;object-fit:cover;margin:0 auto 20px auto;display:block;">
+        {% else %}
+            <div class="profile-icon">
+                {{ member.user.username|slice:":1"|upper }}
+            </div>
+        {% endif %}
+
+        <div class="info-row">
+            <span class="label">First Name:
+                {% if member.user.first_name %}
+                    {{ member.user.first_name }}
+                    </span>
+                {% else %}
+                    </span>
+                    <span class="empty">Not available</span>
+                {% endif %}
+        </div>
+
+        <div class="info-row">
+            <span class="label">Last Name:
+                {% if member.user.last_name %}
+                    {{ member.user.last_name }}
+                    </span>
+                {% else %}
+                    </span>
+                    <span class="empty">Not available</span>
+                {% endif %}
+        </div>
+
+        <div class="info-row">
+            <span class="label">Username:
+                {{ member.user.username }} 
+                </span>
+        </div>
+
+        <div class="info-row">
+            <span class="label">Email:
+                {{ member.user.email }}
+                </span>
+        </div>
+
+        <div class="buttons">
+            <a href="{% url 'conversation' member.id %}">
+                <button>Message</button>
+            </a>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

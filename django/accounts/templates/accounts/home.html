@@ -1,0 +1,85 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Home{% endblock %}
+
+{% block extra_head %}
+<style>
+    :root {
+        --brand-blue: #4b587c;
+        --brand-orange: #c47a2c;
+        --brand-navy: #1f2a4a;
+        --card-bg: #ffffff;
+        --text-dark: #1b223b;
+        --text-muted: #6b7280;
+    }
+
+    body {
+        margin: 0;
+        font-family: Arial, Helvetica, sans-serif;
+        background: var(--brand-blue);
+        color: var(--text-dark);
+        text-align: center;
+    }
+
+    .page {
+        min-height: calc(100vh - 100px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 16px 60px;
+    }
+
+    .card {
+        width: 100%;
+        max-width: 640px;
+        background: var(--card-bg);
+        border-radius: 16px;
+        box-shadow: 0 18px 40px rgba(15, 23, 42, 0.2);
+        padding: 40px;
+        text-align: center;
+    }
+
+    .card h1 {
+        margin: 0 0 8px;
+        font-size: 30px;
+        color: var(--brand-navy);
+    }
+
+    .card p {
+        margin: 0 0 24px;
+        color: var(--text-muted);
+    }
+
+    .primary-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--brand-orange);
+        color: #fff;
+        padding: 10px 18px;
+        border-radius: 999px;
+        text-decoration: none;
+        font-weight: 600;
+        box-shadow: 0 10px 20px rgba(225, 122, 16, 0.35);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="page">
+    <section class="card">
+        <h1>Welcome{% if user.is_authenticated %}, {{ user.username }}{% endif %}!</h1>
+
+        {% if user.is_authenticated %}
+            <p>You are logged in.</p>
+            {% if request.user.profile.role == 'user_admin' %}
+            <a class="primary-btn" href="{% url 'user_admin_list' %}">Go to Role Management</a>
+            {%else%}
+            <a class="primary-btn" href="{% url 'cio_list' %}">Go to CIO Hub</a>
+            {% endif %}
+        {% else %}
+            <p>Please sign in to continue.</p>
+            <a class="primary-btn" href="{% url 'login' %}">Login</a>
+        {% endif %}
+    </section>
+</main>
+{% endblock %}

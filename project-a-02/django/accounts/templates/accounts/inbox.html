@@ -1,0 +1,307 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}Inbox{% endblock %}
+
+{% block extra_head %}
+<style>
+    .inbox-wrapper {
+        display: flex;
+        gap: 30px;
+        align-items: flex-start;
+    }
+
+    .sidebar {
+        width: 260px;
+        background: rgba(255,255,255,0.12);
+        border-radius: 18px;
+        padding: 24px 20px;
+        box-sizing: border-box;
+    }
+
+    .sidebar h2 {
+        margin-top: 0;
+        margin-bottom: 20px;
+        font-size: 34px;
+        color: white;
+    }
+
+    .compose-btn {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        background: #f28c28;
+        color: white;
+        text-decoration: none;
+        font-weight: bold;
+        text-align: center;
+        padding: 14px;
+        border-radius: 999px;
+        margin-bottom: 25px;
+        border: none;
+        cursor: pointer;
+        font-size: 16px;
+    }
+
+    .compose-btn:hover {
+        background: #e57a16;
+    }
+
+    .sidebar-section {
+        margin-bottom: 30px;
+    }
+
+    .sidebar-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 14px;
+        border-radius: 12px;
+        margin-bottom: 10px;
+        background: rgba(255,255,255,0.08);
+        color: white;
+        font-weight: 600;
+    }
+
+    .sidebar-badge {
+        background: #f28c28;
+        color: white;
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-size: 13px;
+        font-weight: bold;
+    }
+
+    .members-list {
+        margin-top: 10px;
+    }
+
+    .member-link {
+        display: block;
+        text-decoration: none;
+        color: white;
+        padding: 10px 12px;
+        border-radius: 10px;
+        margin-bottom: 8px;
+        background: rgba(255,255,255,0.08);
+    }
+
+    .member-link:hover {
+        background: rgba(255,255,255,0.16);
+    }
+
+    .main-panel {
+        flex: 1;
+        background: rgba(255,255,255,0.10);
+        border-radius: 18px;
+        padding: 28px;
+        min-height: 600px;
+        box-sizing: border-box;
+    }
+
+    .main-panel h1 {
+        margin-top: 0;
+        margin-bottom: 24px;
+        font-size: 48px;
+        text-align: center;
+        color: white;
+    }
+
+    .conversation-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .conversation-item {
+        background: rgba(255,255,255,0.14);
+        border-radius: 16px;
+        margin-bottom: 16px;
+        overflow: hidden;
+    }
+
+    .conversation-item a {
+        text-decoration: none;
+        color: white;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 18px 20px;
+        gap: 20px;
+    }
+
+    .conversation-item:hover {
+        background: rgba(255,255,255,0.18);
+    }
+
+    .conversation-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .conversation-user {
+        font-size: 20px;
+        font-weight: bold;
+        margin-bottom: 6px;
+    }
+
+    .conversation-preview {
+        font-size: 14px;
+        color: rgba(255,255,255,0.85);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .conversation-meta {
+        text-align: right;
+        white-space: nowrap;
+    }
+
+    .conversation-time {
+        font-size: 13px;
+        color: rgba(255,255,255,0.75);
+        margin-bottom: 8px;
+    }
+
+    .unread-badge {
+        display: inline-block;
+        background: #f28c28;
+        color: white;
+        border-radius: 999px;
+        padding: 5px 10px;
+        font-size: 12px;
+        font-weight: bold;
+    }
+
+    .empty-box {
+        background: rgba(255,255,255,0.12);
+        border-radius: 16px;
+        padding: 40px;
+        text-align: center;
+        color: rgba(255,255,255,0.85);
+    }
+
+    .section-label {
+        font-size: 18px;
+        font-weight: bold;
+        margin-bottom: 12px;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="inbox-wrapper">
+
+    <div class="sidebar">
+        <h2>Inbox</h2>
+
+        <button class="compose-btn" type="button" onclick="toggleNewMessageList()">
+    + New Message
+</button>
+
+        <div class="sidebar-section">
+            <div class="sidebar-item">
+                <span>Inbox</span>
+                <span class="sidebar-badge">{{ conversations|length }}</span>
+            </div>
+
+            <div class="sidebar-item">
+                <span>Unread</span>
+                <span class="sidebar-badge">{{ total_unread }}</span>
+            </div>
+
+            <div class="sidebar-item">
+                <span>Read</span>
+                <span class="sidebar-badge">{{ total_read }}</span>
+            </div>
+        </div>
+
+<div class="sidebar-section" id="new-message-section" style="display: none;">
+    <div class="section-label">Start New Message</div>
+
+    <div class="members-list">
+        <div class="section-label">People</div>
+        {% if other_members %}
+            {% for member in other_members %}
+                <a href="{% url 'conversation' member.id %}" class="member-link">
+                    {{ member.user.username }}
+                </a>
+            {% endfor %}
+        {% else %}
+            <div class="member-link">No other members found</div>
+        {% endif %}
+
+        <div class="section-label" style="margin-top: 18px;">CIOs</div>
+        {% if cios %}
+            {% for cio in cios %}
+                <a href="{% url 'message_cio' cio.id %}" class="member-link">
+                    {{ cio.name }}
+                </a>
+            {% endfor %}
+        {% else %}
+            <div class="member-link">No CIOs found</div>
+        {% endif %}
+    </div>
+</div>
+
+    </div>
+
+    <div class="main-panel">
+        <h1>Inbox</h1>
+
+        {% if conversations %}
+            <ul class="conversation-list">
+                {% for convo in conversations %}
+                <li class="conversation-item">
+                    <a href="{% url 'conversation' convo.profile.id %}">
+                        <div class="conversation-info">
+                            <div class="conversation-user">{{ convo.profile.user.username }}</div>
+                            <div class="conversation-preview">
+                                {% if convo.last_message %}
+                                    {% if convo.last_message.sender == request.user.profile %}
+                                        You: {{ convo.last_message.content|truncatewords:12 }}
+                                    {% else %}
+                                        {{ convo.last_message.content|truncatewords:12 }}
+                                    {% endif %}
+                                {% else %}
+                                    No messages yet
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="conversation-meta">
+                            {% if convo.last_message %}
+                                <div class="conversation-time">
+                                    {{ convo.last_message.created_at|date:"M d, Y h:i A" }}
+                                </div>
+                            {% endif %}
+
+                            {% if convo.unread_count > 0 %}
+                                <div class="unread-badge">{{ convo.unread_count }} unread</div>
+                            {% endif %}
+                        </div>
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="empty-box">
+                No conversations yet. Use the left panel to start a new message.
+            </div>
+        {% endif %}
+    </div>
+
+</div>
+
+   <script>
+function toggleNewMessageList() {
+    const section = document.getElementById("new-message-section");
+    if (section.style.display === "none" || section.style.display === "") {
+        section.style.display = "block";
+    } else {
+        section.style.display = "none";
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,20 @@
+<h2>Test File Upload (S3/Bucketeer)</h2>
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Upload</button>
+</form>
+<h3>Recent Uploads</h3>
+<ul>
+  {% for f in files %}
+    <li>
+      <a href="{{ f.file.url }}" target="_blank">{{ f.file.name }}</a> ({{ f.uploaded_at }})
+      <form method="post" action="{% url 'file_upload_delete' f.id %}" style="display:inline; margin-left: 8px;">
+        {% csrf_token %}
+        <button type="submit">Delete</button>
+      </form>
+    </li>
+  {% empty %}
+    <li>No files uploaded yet.</li>
+  {% endfor %}
+</ul>

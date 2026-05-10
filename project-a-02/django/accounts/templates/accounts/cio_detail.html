@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ cio.name }}</title>
+
+    <style>
+        body{
+            margin:0;
+            font-family: Arial, Helvetica, sans-serif;
+            background-color:#4b587c;
+            color:white;
+            text-align:center;
+        }
+
+        /* top header */
+        .topbar{
+            background:white;
+            color:black;
+            padding:10px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+        }
+
+        .navbar{
+            background:#c47a2c;
+            padding:10px;
+        }
+
+        .navbar a{
+            color:white;
+            margin:0 15px;
+            text-decoration:none;
+            font-weight:bold;
+        }
+
+        .container{
+            padding:40px;
+        }
+
+        .logo{
+            background:white;
+            border-radius:12px;
+            padding:20px;
+            display:inline-block;
+            margin:20px 0;
+        }
+
+        .description{
+            background:white;
+            color:black;
+            border:3px solid #f28c28;
+            border-radius:12px;
+            padding:20px;
+            max-width:600px;
+            margin:20px auto;
+        }
+
+        .buttons{
+            margin-top:30px;
+        }
+
+        .buttons button{
+            background:#f28c28;
+            border:none;
+            color:white;
+            padding:12px 25px;
+            margin:10px;
+            border-radius:25px;
+            font-weight:bold;
+            cursor:pointer;
+        }
+
+        .buttons button:hover{
+            background:#e57a16;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="topbar" style="display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center;">
+        <div style="text-align: left;">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0Qcdy4VC_tIBBsYyYKa3USrGvwoRuIL_t7Q&s" alt="UVA Logo" width="100px">
+        </div>
+
+        <div style="text-align: center;"><strong style="font-size: 22px;">HoosTogether</strong></div>
+
+        <div style="text-align: right;">
+            {% if request.user.profile.role != 'user_admin' %}
+            <a href="{% url 'profile' %}" style="color:#1f2a4a; text-decoration:none; font-weight:bold; font-size:16px;">My Profile</a>
+            &nbsp;|&nbsp;
+            {% endif %}
+            <a href="{% url 'logout' %}" style="color:#1f2a4a; text-decoration:none; font-weight:bold; font-size:16px;">Logout</a>
+        </div>
+    </div>
+
+    <div class="navbar">
+        <a href="{% url 'cio_list' %}">CIO Hub</a>
+        <a href="{% url 'all_events' %}">All Events</a>
+        <a href="{% url 'inbox' %}">Inbox</a>
+    </div>
+
+    <div class="container">
+
+        <h1>{{ cio.name }}</h1>
+
+            {% if cio.image %}
+                <img src="{{ cio.image.url }}" width="300">
+            {% else %}
+                <p>No image uploaded</p>
+            {% endif %}
+
+      {% if cio.description %}
+          <div class="description">
+              <h2>Description</h2>
+              <p>{{ cio.description }}</p>
+          </div>
+        {% else %}
+          <div class="description">
+              <h2>Description</h2>
+              <p>No description yet.</p>
+          </div>
+        {% endif %}
+
+         <div class="buttons">
+            <button>Events</button>
+            <a href="{% url 'message_cio' cio.id %}">
+                <button type="button">Message</button>
+            </a>
+
+            {% if user_role == "regular" %}
+                {% if app_status and app_status.status == 'pending' %}
+                    <button disabled>Pending</button>
+                {% else %}
+                    <form method="post" style="display:inline;">
+                        {% csrf_token %}
+                        <button name="action" value="join">Join</button>
+                    </form>
+                {% endif %}
+            {% endif %}
+        </div>
+
+    </div>
+
+</body>
+
+</html>
